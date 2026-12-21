@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dwell — Calm Shared Living</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            canvas: {
+              light: '#F8F9FA',
+              dark: '#111214',
+            },
+            surface: {
+              light: '#FFFFFF',
+              dark: '#191B1F',
+            },
+            subtle: {
+              light: '#F1F3F5',
+              dark: '#22252B',
+            },
+            line: {
+              light: '#E9ECEF',
+              dark: '#272B33',
+            },
+            accent: {
+              DEFAULT: '#2F6F5E',
+              dark: '#4EA88F',
+              soft: '#EAF3F0',
+              softDark: '#192A25',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sheet-backdrop { transition: opacity 0.2s ease; }
+    .sheet-panel { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .poll-bar { transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="bg-[#ECEEF1] dark:bg-[#0A0B0D] text-[#1A1D20] dark:text-[#F1F3F5] transition-colors duration-200">
+  <!-- App Shell (Mobile-first, centered card on wide screens) -->
+  <div id="app" class="mx-auto min-h-screen max-w-md bg-[#F8F9FA] dark:bg-[#111214] shadow-none sm:shadow-xl sm:border-x sm:border-[#E5E7EB] dark:sm:border-[#23262D] flex flex-col relative">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-[#F8F9FA]/90 dark:bg-[#111214]/90 backdrop-blur-md border-b border-[#E9ECEF] dark:border-[#272B33] px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] flex items-center justify-center shrink-0">
+          <i data-lucide="home" class="w-4 h-4 text-white dark:text-[#0F1715]"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="header-house-name" class="text-[15px] font-semibold tracking-tight truncate">Apt 4B</h1>
+            <span id="header-plan-badge" class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#E9ECEF] dark:bg-[#22252B] text-[#5C646D] dark:text-[#9AA0A6]">Free</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-[#6C757D] dark:text-[#9AA0A6] truncate">4 roommates · Calm living</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-house-card" title="House Card" class="p-2 rounded-xl text-[#495057] dark:text-[#C4C9D0] hover:bg-[#E9ECEF] dark:hover:bg-[#22252B] transition-colors">
+          <i data-lucide="wifi" class="w-[18px] h-[18px]"></i>
+        </button>
+        <button id="btn-settings" title="Settings" class="p-2 rounded-xl text-[#495057] dark:text-[#C4C9D0] hover:bg-[#E9ECEF] dark:hover:bg-[#22252B] transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable View -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-28 space-y-5 overflow-y-auto"></main>
+
+    <!-- Contextual Floating Action Button (+) -->
+    <button id="fab-primary" aria-label="Primary action" class="fixed bottom-20 left-1/2 -translate-x-1/2 sm:translate-x-[154px] translate-x-[calc(50vw-72px)] z-30 w-12 h-12 rounded-full bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] shadow-lg shadow-[#2F6F5E]/25 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Bottom Navigation (Strictly 4 tabs) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-white/95 dark:bg-[#191B1F]/95 backdrop-blur-md border-t border-[#E9ECEF] dark:border-[#272B33] px-2 pt-2 pb-2 pb-safe">
+      <div class="grid grid-cols-4 gap-1" id="bottom-nav"></div>
+    </nav>
+  </div>
+
+  <!-- Reusable Bottom Sheet / Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden">
+    <div id="modal-backdrop" class="sheet-backdrop absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
+    <div class="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none">
+      <div id="modal-panel" class="sheet-panel pointer-events-auto w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#191B1F] rounded-t-3xl border-t border-[#E9ECEF] dark:border-[#272B33] shadow-2xl transform translate-y-full">
+        <div class="sticky top-0 z-10 bg-white/95 dark:bg-[#191B1F]/95 backdrop-blur-sm px-5 pt-3 pb-3 border-b border-[#F1F3F5] dark:border-[#23272E] flex items-center justify-between">
+          <div class="w-9 h-1 rounded-full bg-[#DEE2E6] dark:bg-[#343942] absolute top-2 left-1/2 -translate-x-1/2"></div>
+          <h2 id="modal-title" class="text-[16px] font-semibold mt-1.5"></h2>
+          <button id="modal-close" class="p-1.5 mt-1.5 rounded-full text-[#6C757D] hover:bg-[#F1F3F5] dark:hover:bg-[#22252B]">
+            <i data-lucide="x" class="w-[18px] h-[18px]"></i>
+          </button>
+        </div>
+        <div id="modal-body" class="p-5 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 -translate-y-2">
+    <div class="px-4 py-2 rounded-full bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214] text-[13px] font-medium shadow-lg whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'dwell_pwa_state_v1';
+
+      const AVATAR_COLORS = [
+        '#2F6F5E', // Sage
+        '#3B6EA5', // Slate Blue
+        '#B86B43', // Terracotta
+        '#7A5EA7', // Muted Plum
+        '#8A6D3B', // Warm Ochre
+        '#4A6B6B', // Deep Teal
+      ];
+
+      const CURRENCIES = [
+        { code: 'USD', symbol: '$', label: 'USD ($)' },
+        { code: 'ILS', symbol: '₪', label: 'ILS (₪)' },
+        { code: 'EUR', symbol: '€', label: 'EUR (€)' },
+        { code: 'GBP', symbol: '£', label: 'GBP (£)' },
+      ];
+
+      const NOTICE_TYPES = {
+        'Heads Up': { cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/50' },
+        'Guest': { cls: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/40 dark:text-sky-200 dark:border-sky-800/50' },
+        'Maintenance': { cls: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-800/50' },
+        'Decision': { cls: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800/50' },
+      };
+
+      const SHOP_CATEGORIES = ['Produce', 'Pantry', 'Household', 'Other'];
+      const FREQ_DAYS = { 'Daily': 1, 'Weekly': 7, 'Bi-weekly': 14, 'Monthly': 30, 'As Needed': 0 };
+
+      function todayISO(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function getDefaultState() {
+        return {
+          ui: {
+            activeTab: 'home',
+            darkMode: false,
+            noticeFilter: 'All',
+            showArchivedNotices: false,
+            shopGrouped: true,
+            showBought: false,
+            showStaples: false,
+            showOthersChores: false,
+            showChoreHistory: false,
+          },
+          currentUserId: 'u_maya',
+          house: {
+            id: 'h_apt4b',
+            name: 'Apt 4B',
+            inviteCode: 'DWEL4B',
+            currency: '$',
+            plan: 'free',
+            wifiName: 'Balfour_4B_5G',
+            wifiPass: 'quiet-kitchen-42',
+            address: '14 Balfour St, Apt 4B',
+            landlordInfo: 'David Levy · +972-50-555-0192',
+            maintenanceInfo: 'Plumber (Avi) · +972-52-555-0148',
+            trashDays: 'Sun, Tue, Thu evenings (recycling Mon)',
+            quietHours: '23:00 – 07:30 on weeknights',
+            houseRules: [
+              'Wash or load dishes before going to sleep.',
+              'Label personal leftovers if they need to stay untouched.',
+              'Give a quick Heads Up before hosting more than 2 guests.',
+              'Keep common surfaces clear after cooking.',
+            ],
+          },
+          members: [
+            { id: 'u_maya', displayName: 'Maya', avatarColor: '#2F6F5E', paymentHandle: 'Bit: 054-555-0101', role: 'admin', isAway: false },
+            { id: 'u_noam', displayName: 'Noam', avatarColor: '#3B6EA5', paymentHandle: 'PayBox: @noam', role: 'member', isAway: false },
+            { id: 'u_talia', displayName: 'Talia', avatarColor: '#B86B43', paymentHandle: 'Venmo: @talia-r', role: 'member', isAway: false },
+            { id: 'u_eli', displayName: 'Eli', avatarColor: '#7A5EA7', paymentHandle: 'PayPal: @eli-k', role: 'member', isAway: false },
+          ],
+          notices: [
+            {
+              id: 'n_1',
+              authorId: 'u_talia',
+              type: 'Heads Up',
+              title: 'Blue container in fridge is mine',
+              body: 'Hold up—please don’t throw away the pasta leftovers in the blue box. Eating it for lunch tomorrow.',
+              expiresAt: todayISO(2),
+              isArchived: false,
+              createdAt: '2h ago',
+              acks: ['u_maya', 'u_noam'],
+              poll: null,
+            },
+            {
+              id: 'n_2',
+              authorId: 'u_noam',
+              type: 'Guest',
+              title: 'Friends coming over Friday 8pm',
+              body: 'Having 3 friends over for dinner until around 11pm. Anyone welcome to join!',
+              expiresAt: todayISO(4),
+              isArchived: false,
+              createdAt: 'Yesterday',
+              acks: ['u_maya', 'u_talia', 'u_eli'],
+              poll: null,
+            },
+            {
+              id: 'n_3',
+              authorId: 'u_maya',
+              type: 'Decision',
+              title: 'Shared olive oil & bulk paper towels?',
+              body: 'Costco/bulk run this weekend—should we split the big bottle together?',
+              expiresAt: todayISO(5),
+              isArchived: false,
+              createdAt: 'Today',
+              acks: ['u_noam'],
+              poll: {
+                question: 'Split bulk olive oil + towels?',
+                options: ['Yes, split 4 ways', 'Just olive oil', 'Buy separately'],
+                votes: { u_maya: 0, u_noam: 0, u_eli: 1 },
+                isClosed: false,
+              },
+            },
+            {
+              id: 'n_4',
+              authorId: 'u_eli',
+              type: 'Maintenance',
+              title: 'Wi-Fi technician visited',
+              body: 'Router replaced in hallway closet. Speeds are back to normal.',
+              expiresAt: todayISO(-1),
+              isArchived: true,
+              createdAt: '3d ago',
+              acks: ['u_maya', 'u_noam', 'u_talia', 'u_eli'],
+              poll: null,
+            },
+          ],
+          shoppingItems: [
+            { id: 's_1', name: 'Oat milk', note: '2L, unsweetened', category: 'Produce', isShared: true, isBought: false, addedBy: 'u_maya', isStaple: true },
+            { id: 's_2', name: 'Cherry tomatoes', note: '', category: 'Produce', isShared: true, isBought: false, addedBy: 'u_noam', isStaple: false },
+            { id: 's_3', name: 'Dish soap', note: 'Lemon refill', category: 'Household', isShared: true, isBought: false, addedBy: 'u_talia', isStaple: true },
+            { id: 's_4', name: 'Sourdough bread', note: 'Personal breakfast', category: 'Pantry', isShared: false, isBought: false, addedBy: 'u_eli', isStaple: false },
+            { id: 's_5', name: 'Toilet paper', note: '12-pack', category: 'Household', isShared: true, isBought: true, addedBy: 'u_maya', isStaple: true },
+          ],
+          staples: [
+            { name: 'Olive oil', category: 'Pantry', note: '750ml' },
+            { name: 'Eggs', category: 'Produce', note: 'Dozen' },
+            { name: 'Coffee beans', category: 'Pantry', note: 'Medium roast' },
+            { name: 'Trash bags', category: 'Household', note: 'Tall kitchen' },
+          ],
+          expenses: [
+            {
+              id: 'e_1',
+              title: 'Internet bill (Dec)',
+              amount: 60.00,
+              paidBy: 'u_maya',
+              splitType: 'equal',
+              category: 'Bill',
+              date: todayISO(-4),
+              splits: [
+                { userId: 'u_maya', owed: 15 },
+                { userId: 'u_noam', owed: 15 },
+                { userId: 'u_talia', owed: 15 },
+                { userId: 'u_eli', owed: 15 },
+              ],
+            },
+            {
+              id: 'e_2',
+              title: 'Household supplies & milk',
+              amount: 48.00,
+              paidBy: 'u_noam',
+              splitType: 'equal',
+              category: 'Groceries',
+              date: todayISO(-2),
+              splits: [
+                { userId: 'u_maya', owed: 12 },
+                { userId: 'u_noam', owed: 12 },
+                { userId: 'u_talia', owed: 12 },
+                { userId: 'u_eli', owed: 12 },
+              ],
+            },
+            {
+              id: 'e_3',
+              title: 'Electricity bill',
+              amount: 100.00,
+              paidBy: 'u_maya',
+              splitType: 'equal',
+              category: 'Bill',
+              date: todayISO(-1),
+              splits: [
+                { userId: 'u_maya', owed: 25 },
+                { userId: 'u_noam', owed: 25 },
+                { userId: 'u_talia', owed: 25 },
+                { userId: 'u_eli', owed: 25 },
+              ],
+            },
+          ],
+          recurringBills: [
+            { id: 'b_1', title: 'Rent', amount: 3200, dueDay: 1, defaultPayerId: 'u_maya', lastLoggedMonth: '' },
+            { id: 'b_2', title: 'Electricity', amount: 110, dueDay: 15, defaultPayerId: 'u_noam', lastLoggedMonth: '' },
+            { id: 'b_3', title: 'Water', amount: 45, dueDay: 18, defaultPayerId: 'u_talia', lastLoggedMonth: '' },
+            { id: 'b_4', title: 'Internet', amount: 60, dueDay: 10, defaultPayerId: 'u_maya', lastLoggedMonth: '2026-12' },
+            { id: 'b_5', title: 'Building Committee (Vaad Bayit)', amount: 80, dueDay: 5, defaultPayerId: 'u_eli', lastLoggedMonth: '' },
+          ],
+          settlements: [],
+          chores: [
+            {
+              id: 'c_1',
+              title: 'Take out trash & recycling',
+              frequency: 'Weekly',
+              rotationOrder: ['u_maya', 'u_noam', 'u_talia', 'u_eli'],
+              currentTurnIndex: 0,
+              nextDueDate: todayISO(0),
+              lastCompletedAt: todayISO(-7),
+              lastCompletedBy: 'u_eli',
+              lastNudgedDate: '',
+            },
+            {
+              id: 'c_2',
+              title: 'Clean kitchen counters & stove',
+              frequency: 'Weekly',
+              rotationOrder: ['u_maya', 'u_talia', 'u_noam', 'u_eli'],
+              currentTurnIndex: 0,
+              nextDueDate: todayISO(0),
+              lastCompletedAt: todayISO(-6),
+              lastCompletedBy: 'u_eli',
+              lastNudgedDate: '',
+            },
+            {
+              id: 'c_3',
+              title: 'Mop living room floor',
+              frequency: 'Bi-weekly',
+              rotationOrder: ['u_noam', 'u_eli', 'u_maya', 'u_talia'],
+              currentTurnIndex: 0,
+              nextDueDate: todayISO(-1),
+              lastCompletedAt: todayISO(-15),
+              lastCompletedBy: 'u_talia',
+              lastNudgedDate: '',
+            },
+            {
+              id: 'c_4',
+              title: 'Replace water filter',
+              frequency: 'Monthly',
+              rotationOrder: ['u_talia', 'u_maya', 'u_eli', 'u_noam'],
+              currentTurnIndex: 0,
+              nextDueDate: todayISO(9),
+              lastCompletedAt: todayISO(-21),
+              lastCompletedBy: 'u_noam',
+              lastNudgedDate: '',
+            },
+          ],
+          choreLogs: [
+            { id: 'cl_1', choreTitle: 'Take out trash & recycling', completedBy: 'u_eli', completedAt: 'Dec 14' },
+            { id: 'cl_2', choreTitle: 'Clean kitchen counters & stove', completedBy: 'u_talia', completedAt: 'Dec 12' },
+          ],
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.house && Array.isArray(parsed.members)) {
+              return parsed;
+            }
+          }
+        } catch (e) { /* sandbox safe */ }
+        return getDefaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* sandbox safe */ }
+      }
+
+      function fmtMoney(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        const abs = Math.abs(val).toFixed(2);
+        return `${val < -0.005 ? '-' : ''}${state.house.currency}${abs}`;
+      }
+
+      function getMember(id) {
+        return state.members.find(m => m.id === id) || state.members[0];
+      }
+
+      function initials(name) {
+        return (name || '?').trim().slice(0, 2).toUpperCase();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function avatarHtml(member, size = 'w-7 h-7 text-[11px]', extra = '') {
+        if (!member) return '';
+        return `<span title="${escapeHtml(member.displayName)}${member.isAway ? ' (Away)' : ''}" class="${size} ${extra} rounded-full inline-flex items-center justify-center font-semibold text-white shrink-0 select-none ${member.isAway ? 'opacity-45 ring-1 ring-dashed ring-gray-400' : ''}" style="background:${member.avatarColor}">${escapeHtml(initials(member.displayName))}</span>`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.firstElementChild.textContent = msg;
+        el.classList.remove('opacity-0', '-translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+
+      function copyText(text, label = 'Copied') {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Could not copy'); }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // --- Debt Calculation & Simplification (Greedy Min Cash Flow) ---
+      function computeNetBalances() {
+        const bal = {};
+        state.members.forEach(m => { bal[m.id] = 0; });
+
+        state.expenses.forEach(e => {
+          if (bal[e.paidBy] === undefined) bal[e.paidBy] = 0;
+          bal[e.paidBy] += Number(e.amount) || 0;
+          (e.splits || []).forEach(sp => {
+            if (bal[sp.userId] === undefined) bal[sp.userId] = 0;
+            bal[sp.userId] -= Number(sp.owed) || 0;
+          });
+        });
+
+        state.settlements.forEach(st => {
+          if (bal[st.fromUser] === undefined) bal[st.fromUser] = 0;
+          if (bal[st.toUser] === undefined) bal[st.toUser] = 0;
+          bal[st.fromUser] += Number(st.amount) || 0;
+          bal[st.toUser] -= Number(st.amount) || 0;
+        });
+
+        return bal;
+      }
+
+      function simplifyDebts() {
+        const bal = computeNetBalances();
+        const creditors = [];
+        const debtors = [];
+        Object.entries(bal).forEach(([id, amount]) => {
+          const rounded = Math.round(amount * 100) / 100;
+          if (rounded > 0.01) creditors.push({ id, amount: rounded });
+          else if (rounded < -0.01) debtors.push({ id, amount: -rounded });
+        });
+        creditors.sort((a, b) => b.amount - a.amount);
+        debtors.sort((a, b) => b.amount - a.amount);
+
+        const txns = [];
+        let i = 0, j = 0;
+        while (i < debtors.length && j < creditors.length) {
+          const amt = Math.min(debtors[i].amount, creditors[j].amount);
+          const clean = Math.round(amt * 100) / 100;
+          if (clean > 0.01) {
+            txns.push({ fromUser: debtors[i].id, toUser: creditors[j].id, amount: clean });
+          }
+          debtors[i].amount -= amt;
+          creditors[j].amount -= amt;
+          if (debtors[i].amount < 0.01) i++;
+          if (creditors[j].amount < 0.01) j++;
+        }
+        return txns;
+      }
+
+      function isExpired(notice) {
+        if (notice.isArchived) return true;
+        if (!notice.expiresAt) return false;
+        return notice.expiresAt < todayISO(0);
+      }
+
+      function myChoresDueCount() {
+        const today = todayISO(0);
+        return state.chores.filter(c => {
+          const assignee = c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length];
+          return assignee === state.currentUserId && c.nextDueDate <= today;
+        }).length;
+      }
+
+      function unboughtCount() {
+        return state.shoppingItems.filter(i => !i.isBought).length;
+      }
+
+      function applyTheme() {
+        if (state.ui.darkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }
+
+      // --- Modal System ---
+      const modalRoot = document.getElementById('modal-root');
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalPanel = document.getElementById('modal-panel');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+
+      function openModal(title, html, onBind) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalRoot.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          modalBackdrop.classList.remove('opacity-0');
+          modalPanel.classList.remove('translate-y-full');
+        });
+        if (window.lucide) lucide.createIcons({ nodes: [modalRoot] });
+        if (onBind) onBind(modalBody);
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('opacity-0');
+        modalPanel.classList.add('translate-y-full');
+        setTimeout(() => modalRoot.classList.add('hidden'), 230);
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', closeModal);
+
+      // --- Render Bottom Navigation ---
+      function renderNav() {
+        const tabs = [
+          { id: 'home', label: 'Home', icon: 'home' },
+          { id: 'shop', label: 'Shop', icon: 'shopping-bag', badge: unboughtCount() },
+          { id: 'money', label: 'Money', icon: 'wallet' },
+          { id: 'chores', label: 'Chores', icon: 'check-circle-2', badge: myChoresDueCount() },
+        ];
+        const nav = document.getElementById('bottom-nav');
+        nav.innerHTML = tabs.map(t => {
+          const active = state.ui.activeTab === t.id;
+          return `
+            <button data-tab="${t.id}" class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${active ? 'text-[#2F6F5E] dark:text-[#4EA88F] bg-[#EAF3F0]/70 dark:bg-[#192A25]/70' : 'text-[#6C757D] dark:text-[#8E959E] hover:bg-[#F1F3F5] dark:hover:bg-[#22252B]'}">
+              <div class="relative">
+                <i data-lucide="${t.icon}" class="w-5 h-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}"></i>
+                ${t.badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[9px] font-bold flex items-center justify-center">${t.badge}</span>` : ''}
+              </div>
+              <span class="text-[10.5px] font-medium mt-0.5">${t.label}</span>
+            </button>
+          `;
+        }).join('');
+        nav.querySelectorAll('button[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ui.activeTab = btn.dataset.tab;
+            saveState();
+            render();
+          });
+        });
+      }
+
+      // --- Render Header ---
+      function renderHeader() {
+        document.getElementById('header-house-name').textContent = state.house.name;
+        const badge = document.getElementById('header-plan-badge');
+        badge.textContent = state.house.plan === 'pro' ? 'Pro' : 'Free';
+        badge.className = state.house.plan === 'pro'
+          ? 'text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#EAF3F0] dark:bg-[#192A25] text-[#2F6F5E] dark:text-[#4EA88F]'
+          : 'text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#E9ECEF] dark:bg-[#22252B] text-[#5C646D] dark:text-[#9AA0A6]';
+        const awayCount = state.members.filter(m => m.isAway).length;
+        document.getElementById('header-subtitle').textContent = `${state.members.length} roommates${awayCount ? ` · ${awayCount} away` : ''} · Calm living`;
+      }
+
+      // --- HOME VIEW ---
+      function renderHome(main) {
+        const balances = computeNetBalances();
+        const myBal = Math.round((balances[state.currentUserId] || 0) * 100) / 100;
+        const choresDue = myChoresDueCount();
+        const toBuy = unboughtCount();
+
+        const activeNotices = state.notices.filter(n => !isExpired(n));
+        const archivedNotices = state.notices.filter(n => isExpired(n));
+        const filtered = state.ui.noticeFilter === 'All'
+          ? activeNotices
+          : activeNotices.filter(n => n.type === state.ui.noticeFilter);
+
+        const pillLabel = myBal > 0.01
+          ? `Owed ${fmtMoney(myBal)}`
+          : myBal < -0.01
+            ? `Owe ${fmtMoney(-myBal)}`
+            : 'All settled';
+        const pillColor = myBal > 0.01
+          ? 'text-[#2F6F5E] dark:text-[#4EA88F] bg-[#EAF3F0] dark:bg-[#192A25] border-[#CCE3DB] dark:border-[#24443A]'
+          : myBal < -0.01
+            ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-900/50'
+            : 'text-[#495057] dark:text-[#C4C9D0] bg-white dark:bg-[#191B1F] border-[#E9ECEF] dark:border-[#272B33]';
+
+        main.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- At-a-Glance Summary Bar (3 tiny tappable pills) -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button data-jump="money" class="shrink-0 px-3 py-2 rounded-2xl border text-[12px] font-medium flex items-center gap-1.5 transition-transform active:scale-95 ${pillColor}">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                <span>${pillLabel}</span>
+              </button>
+              <button data-jump="chores" class="shrink-0 px-3 py-2 rounded-2xl border border-[#E9ECEF] dark:border-[#272B33] bg-white dark:bg-[#191B1F] text-[12px] font-medium text-[#343A40] dark:text-[#DCE0E5] flex items-center gap-1.5 transition-transform active:scale-95">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#2F6F5E] dark:text-[#4EA88F]"></i>
+                <span>${choresDue} ${choresDue === 1 ? 'chore' : 'chores'} due</span>
+              </button>
+              <button data-jump="shop" class="shrink-0 px-3 py-2 rounded-2xl border border-[#E9ECEF] dark:border-[#272B33] bg-white dark:bg-[#191B1F] text-[12px] font-medium text-[#343A40] dark:text-[#DCE0E5] flex items-center gap-1.5 transition-transform active:scale-95">
+                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[#B86B43]"></i>
+                <span>${toBuy} to buy</span>
+              </button>
+            </div>
+
+            <!-- Hold Up Notice Board -->
+            <section class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#6C757D] dark:text-[#8E959E]">Hold Up Board</h2>
+                <button id="btn-new-notice-inline" class="text-[12px] font-medium text-[#2F6F5E] dark:text-[#4EA88F] hover:underline">+ Post</button>
+              </div>
+
+              <!-- Filter Chips -->
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                ${['All', 'Heads Up', 'Guest', 'Maintenance', 'Decision'].map(cat => `
+                  <button data-nfilter="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-medium border transition-colors ${state.ui.noticeFilter === cat ? 'bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214] border-transparent' : 'bg-white dark:bg-[#191B1F] text-[#5C646D] dark:text-[#9AA0A6] border-[#E9ECEF] dark:border-[#272B33]'}">${cat}</button>
+                `).join('')}
+              </div>
+
+              <!-- Notice Cards -->
+              <div class="space-y-3">
+                ${filtered.length === 0 ? `
+                  <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl p-6 text-center">
+                    <p class="text-[13px] text-[#6C757D] dark:text-[#9AA0A6]">All quiet on the board. Tap + to post a Heads Up or quick poll.</p>
+                  </div>
+                ` : filtered.map(renderNoticeCard).join('')}
+              </div>
+
+              <!-- Clean Archive -->
+              ${archivedNotices.length > 0 ? `
+                <div class="pt-1">
+                  <button id="btn-toggle-archive" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12px] font-medium text-[#6C757D] dark:text-[#8E959E] hover:bg-[#E9ECEF]/60 dark:hover:bg-[#1E2126]">
+                    <span>Archived & Expired (${archivedNotices.length})</span>
+                    <i data-lucide="${state.ui.showArchivedNotices ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                  </button>
+                  ${state.ui.showArchivedNotices ? `<div class="space-y-2.5 mt-2 opacity-75">${archivedNotices.map(renderNoticeCard).join('')}</div>` : ''}
+                </div>
+              ` : ''}
+            </section>
+          </div>
+        `;
+
+        main.querySelectorAll('[data-jump]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.ui.activeTab = el.dataset.jump;
+            saveState();
+            render();
+          });
+        });
+        main.querySelectorAll('[data-nfilter]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.ui.noticeFilter = el.dataset.nfilter;
+            saveState();
+            render();
+          });
+        });
+        const postInline = main.querySelector('#btn-new-notice-inline');
+        if (postInline) postInline.addEventListener('click', openNewNoticeModal);
+        const toggleArch = main.querySelector('#btn-toggle-archive');
+        if (toggleArch) toggleArch.addEventListener('click', () => {
+          state.ui.showArchivedNotices = !state.ui.showArchivedNotices;
+          saveState();
+          render();
+        });
+
+        main.querySelectorAll('[data-ack]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = state.notices.find(x => x.id === btn.dataset.ack);
+            if (!n) return;
+            const i = n.acks.indexOf(state.currentUserId);
+            if (i >= 0) n.acks.splice(i, 1);
+            else n.acks.push(state.currentUserId);
+            saveState();
+            render();
+          });
+        });
+
+        main.querySelectorAll('[data-vote]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [nid, idxStr] = btn.dataset.vote.split(':');
+            const n = state.notices.find(x => x.id === nid);
+            if (!n || !n.poll || n.poll.isClosed) return;
+            n.poll.votes[state.currentUserId] = parseInt(idxStr, 10);
+            saveState();
+            render();
+          });
+        });
+
+        main.querySelectorAll('[data-close-poll]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = state.notices.find(x => x.id === btn.dataset.closePoll);
+            if (!n || !n.poll) return;
+            n.poll.isClosed = !n.poll.isClosed;
+            saveState();
+            showToast(n.poll.isClosed ? 'Poll closed' : 'Poll reopened');
+            render();
+          });
+        });
+
+        main.querySelectorAll('[data-archive-notice]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = state.notices.find(x => x.id === btn.dataset.archiveNotice);
+            if (!n) return;
+            n.isArchived = !n.isArchived;
+            saveState();
+            showToast(n.isArchived ? 'Moved to archive' : 'Restored to board');
+            render();
+          });
+        });
+      }
+
+      function renderNoticeCard(n) {
+        const author = getMember(n.authorId);
+        const tag = NOTICE_TYPES[n.type] || NOTICE_TYPES['Heads Up'];
+        const ackedByMe = n.acks.includes(state.currentUserId);
+        let pollHtml = '';
+
+        if (n.poll) {
+          const votes = Object.values(n.poll.votes || {});
+          const totalVotes = votes.length;
+          const myVote = n.poll.votes[state.currentUserId];
+          pollHtml = `
+            <div class="mt-3 pt-3 border-t border-[#F1F3F5] dark:border-[#242830] space-y-2">
+              <div class="flex items-center justify-between text-[11.5px]">
+                <span class="font-medium text-[#495057] dark:text-[#C4C9D0]">${totalVotes} ${totalVotes === 1 ? 'vote' : 'votes'}${n.poll.isClosed ? ' · Closed' : ''}</span>
+                <button data-close-poll="${n.id}" class="text-[#2F6F5E] dark:text-[#4EA88F] font-medium hover:underline">${n.poll.isClosed ? 'Reopen poll' : 'Close poll'}</button>
+              </div>
+              <div class="space-y-1.5">
+                ${n.poll.options.map((opt, idx) => {
+                  const count = votes.filter(v => v === idx).length;
+                  const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                  const picked = myVote === idx;
+                  return `
+                    <button data-vote="${n.id}:${idx}" ${n.poll.isClosed ? 'disabled' : ''} class="w-full relative overflow-hidden rounded-xl border ${picked ? 'border-[#2F6F5E] dark:border-[#4EA88F]' : 'border-[#E9ECEF] dark:border-[#2B3038]'} bg-[#F8F9FA] dark:bg-[#202329] px-3 py-2 text-left transition-colors ${n.poll.isClosed ? 'cursor-default opacity-80' : 'active:scale-[0.99]'}">
+                      <div class="poll-bar absolute inset-y-0 left-0 ${picked ? 'bg-[#2F6F5E]/15 dark:bg-[#4EA88F]/20' : 'bg-[#DEE2E6]/50 dark:bg-[#343942]/50'}" style="width:${pct}%"></div>
+                      <div class="relative flex items-center justify-between text-[12.5px]">
+                        <span class="font-medium ${picked ? 'text-[#2F6F5E] dark:text-[#4EA88F]' : ''}">${picked ? '✓ ' : ''}${escapeHtml(opt)}</span>
+                        <span class="text-[11px] font-semibold text-[#6C757D] dark:text-[#9AA0A6]">${pct}%</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${avatarHtml(author, 'w-7 h-7 text-[10px]')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[12.5px] font-semibold">${escapeHtml(author.displayName)}</span>
+                    <span class="text-[10.5px] font-medium px-2 py-0.5 rounded-full border ${tag.cls}">${escapeHtml(n.type)}</span>
+                  </div>
+                  <p class="text-[11px] text-[#868E96] dark:text-[#8E959E]">${escapeHtml(n.createdAt)}${n.expiresAt ? ` · Exp ${escapeHtml(n.expiresAt.slice(5))}` : ''}</p>
+                </div>
+              </div>
+              <button data-archive-notice="${n.id}" title="${n.isArchived ? 'Restore' : 'Archive'}" class="p-1.5 rounded-lg text-[#ADB5BD] hover:text-[#495057] dark:hover:text-[#DCE0E5] hover:bg-[#F1F3F5] dark:hover:bg-[#22252B]">
+                <i data-lucide="${n.isArchived ? 'rotate-ccw' : 'archive'}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <h3 class="text-[14.5px] font-semibold mt-2.5 leading-snug">${escapeHtml(n.title)}</h3>
+            ${n.body ? `<p class="text-[13px] text-[#495057] dark:text-[#B8BEC6] mt-1 leading-relaxed">${escapeHtml(n.body)}</p>` : ''}
+            ${pollHtml}
+            <div class="mt-3 pt-2.5 border-t border-[#F1F3F5] dark:border-[#242830] flex items-center justify-between gap-2">
+              <button data-ack="${n.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium border transition-colors ${ackedByMe ? 'bg-[#EAF3F0] dark:bg-[#192A25] border-[#CCE3DB] dark:border-[#24443A] text-[#2F6F5E] dark:text-[#4EA88F]' : 'bg-[#F8F9FA] dark:bg-[#22252B] border-[#E9ECEF] dark:border-[#2B3038] text-[#495057] dark:text-[#C4C9D0]'}">
+                <span>Got it 👍</span>
+              </button>
+              <div class="flex items-center -space-x-1.5">
+                ${n.acks.map(uid => avatarHtml(getMember(uid), 'w-5 h-5 text-[8.5px]', 'ring-2 ring-white dark:ring-[#191B1F]')).join('')}
+                ${n.acks.length === 0 ? `<span class="text-[11px] text-[#ADB5BD]">No acks yet</span>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // --- SHOP VIEW ---
+      function renderShop(main) {
+        const unbought = state.shoppingItems.filter(i => !i.isBought);
+        const bought = state.shoppingItems.filter(i => i.isBought);
+
+        let listHtml = '';
+        if (unbought.length === 0) {
+          listHtml = `
+            <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl p-6 text-center">
+              <p class="text-[13px] text-[#6C757D] dark:text-[#9AA0A6]">List is empty. Type an item above and hit Enter.</p>
+            </div>
+          `;
+        } else if (state.ui.shopGrouped) {
+          listHtml = SHOP_CATEGORIES.map(cat => {
+            const items = unbought.filter(i => i.category === cat);
+            if (items.length === 0) return '';
+            return `
+              <div class="space-y-1.5">
+                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#868E96] px-1">${cat}</h3>
+                <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830]">
+                  ${items.map(renderShopRow).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          listHtml = `
+            <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830]">
+              ${unbought.map(renderShopRow).join('')}
+            </div>
+          `;
+        }
+
+        main.innerHTML = `
+          <div class="fade-in space-y-4">
+            <!-- Frictionless Add Bar -->
+            <form id="shop-add-form" class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl p-3 space-y-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+              <div class="flex items-center gap-2">
+                <input id="shop-item-input" type="text" placeholder="Add item (e.g., Eggs, Soap)..." autocomplete="off" class="flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#ADB5BD] dark:placeholder:text-[#636A75]" />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[12.5px] font-semibold shrink-0">Add</button>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="shop-cat-select" class="text-[11.5px] font-medium bg-[#F1F3F5] dark:bg-[#22252B] rounded-lg px-2 py-1 outline-none">
+                  ${SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+                <button type="button" id="shop-shared-toggle" data-shared="true" class="text-[11.5px] font-medium px-2 py-1 rounded-lg bg-[#EAF3F0] dark:bg-[#192A25] text-[#2F6F5E] dark:text-[#4EA88F]">Shared</button>
+                <input id="shop-note-input" type="text" placeholder="Optional note..." class="flex-1 min-w-[100px] text-[11.5px] bg-[#F8F9FA] dark:bg-[#22252B] rounded-lg px-2 py-1 outline-none placeholder:text-[#ADB5BD]" />
+              </div>
+            </form>
+
+            <!-- View toggle -->
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[12px] font-medium text-[#6C757D] dark:text-[#9AA0A6]">${unbought.length} to buy</span>
+              <button id="btn-shop-group-toggle" class="text-[12px] font-medium text-[#2F6F5E] dark:text-[#4EA88F] inline-flex items-center gap-1">
+                <i data-lucide="${state.ui.shopGrouped ? 'layers' : 'list'}" class="w-3.5 h-3.5"></i>
+                <span>${state.ui.shopGrouped ? 'Grouped' : 'Flat list'}</span>
+              </button>
+            </div>
+
+            <!-- Unbought Items -->
+            <div class="space-y-3">${listHtml}</div>
+
+            <!-- Receipt-to-Expense CTA when items checked -->
+            ${bought.length > 0 ? `
+              <div class="bg-[#EAF3F0] dark:bg-[#192A25] border border-[#CCE3DB] dark:border-[#24443A] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-[13px] font-semibold text-[#1E4D40] dark:text-[#8EE0C7]">${bought.length} ${bought.length === 1 ? 'item' : 'items'} in cart</p>
+                  <p class="text-[11.5px] text-[#3F6E61] dark:text-[#78B5A2]">Log total straight to Money</p>
+                </div>
+                <button id="btn-split-cart" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[12px] font-semibold shadow-sm active:scale-95 transition-transform">Done shopping? Split it</button>
+              </div>
+            ` : ''}
+
+            <!-- In Cart / Bought Collapsed -->
+            ${bought.length > 0 ? `
+              <div>
+                <button id="btn-toggle-bought" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12px] font-medium text-[#6C757D] dark:text-[#8E959E] hover:bg-[#E9ECEF]/60 dark:hover:bg-[#1E2126]">
+                  <span>In Cart / Bought (${bought.length})</span>
+                  <i data-lucide="${state.ui.showBought ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                </button>
+                ${state.ui.showBought ? `
+                  <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830] mt-1.5 opacity-80">
+                    ${bought.map(renderShopRow).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Staples / Buy Again Collapsed -->
+            <div>
+              <button id="btn-toggle-staples" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12px] font-medium text-[#6C757D] dark:text-[#8E959E] hover:bg-[#E9ECEF]/60 dark:hover:bg-[#1E2126]">
+                <span>Buy Again (Staples)</span>
+                <i data-lucide="${state.ui.showStaples ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+              </button>
+              ${state.ui.showStaples ? `
+                <div class="flex flex-wrap gap-2 mt-2 px-1">
+                  ${state.staples.map((st, idx) => `
+                    <button data-staple="${idx}" class="px-3 py-1.5 rounded-full bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] text-[12px] font-medium hover:border-[#2F6F5E] dark:hover:border-[#4EA88F] transition-colors">+ ${escapeHtml(st.name)}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        const form = main.querySelector('#shop-add-form');
+        const sharedToggle = main.querySelector('#shop-shared-toggle');
+        sharedToggle.addEventListener('click', () => {
+          const isShared = sharedToggle.dataset.shared === 'true';
+          sharedToggle.dataset.shared = isShared ? 'false' : 'true';
+          sharedToggle.textContent = isShared ? 'Personal' : 'Shared';
+          sharedToggle.className = isShared
+            ? 'text-[11.5px] font-medium px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+            : 'text-[11.5px] font-medium px-2 py-1 rounded-lg bg-[#EAF3F0] dark:bg-[#192A25] text-[#2F6F5E] dark:text-[#4EA88F]';
+        });
+
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const nameEl = main.querySelector('#shop-item-input');
+          const name = nameEl.value.trim();
+          if (!name) return;
+          state.shoppingItems.unshift({
+            id: uid('s'),
+            name,
+            note: main.querySelector('#shop-note-input').value.trim(),
+            category: main.querySelector('#shop-cat-select').value,
+            isShared: sharedToggle.dataset.shared === 'true',
+            isBought: false,
+            addedBy: state.currentUserId,
+            isStaple: false,
+          });
+          saveState();
+          render();
+          const fresh = document.getElementById('shop-item-input');
+          if (fresh) fresh.focus();
+        });
+
+        main.querySelector('#btn-shop-group-toggle').addEventListener('click', () => {
+          state.ui.shopGrouped = !state.ui.shopGrouped;
+          saveState();
+          render();
+        });
+
+        main.querySelectorAll('[data-toggle-item]').forEach(el => {
+          el.addEventListener('click', () => {
+            const item = state.shoppingItems.find(i => i.id === el.dataset.toggleItem);
+            if (!item) return;
+            item.isBought = !item.isBought;
+            saveState();
+            render();
+          });
+        });
+
+        main.querySelectorAll('[data-del-item]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.shoppingItems = state.shoppingItems.filter(i => i.id !== el.dataset.delItem);
+            saveState();
+            render();
+          });
+        });
+
+        const tb = main.querySelector('#btn-toggle-bought');
+        if (tb) tb.addEventListener('click', () => {
+          state.ui.showBought = !state.ui.showBought;
+          saveState();
+          render();
+        });
+
+        const ts = main.querySelector('#btn-toggle-staples');
+        if (ts) ts.addEventListener('click', () => {
+          state.ui.showStaples = !state.ui.showStaples;
+          saveState();
+          render();
+        });
+
+        main.querySelectorAll('[data-staple]').forEach(el => {
+          el.addEventListener('click', () => {
+            const st = state.staples[parseInt(el.dataset.staple, 10)];
+            if (!st) return;
+            state.shoppingItems.unshift({
+              id: uid('s'),
+              name: st.name,
+              note: st.note || '',
+              category: st.category || 'Other',
+              isShared: true,
+              isBought: false,
+              addedBy: state.currentUserId,
+              isStaple: true,
+            });
+            saveState();
+            showToast(`Added ${st.name}`);
+            render();
+          });
+        });
+
+        const splitBtn = main.querySelector('#btn-split-cart');
+        if (splitBtn) splitBtn.addEventListener('click', openSplitCartModal);
+      }
+
+      function renderShopRow(item) {
+        const addedBy = getMember(item.addedBy);
+        return `
+          <div class="flex items-center gap-3 px-3.5 py-2.5">
+            <button data-toggle-item="${item.id}" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${item.isBought ? 'bg-[#2F6F5E] border-[#2F6F5E] dark:bg-[#4EA88F] dark:border-[#4EA88F] text-white dark:text-[#0F1715]' : 'border-[#CED4DA] dark:border-[#495057]'}">
+              ${item.isBought ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13.5px] font-medium truncate ${item.isBought ? 'line-through text-[#868E96]' : ''}">${escapeHtml(item.name)}</span>
+                ${!item.isShared ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-medium">Personal</span>` : ''}
+              </div>
+              ${item.note ? `<p class="text-[11.5px] text-[#868E96] truncate">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+            ${avatarHtml(addedBy, 'w-5 h-5 text-[8.5px]')}
+            <button data-del-item="${item.id}" class="p-1 text-[#ADB5BD] hover:text-rose-500">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      // --- MONEY VIEW ---
+      function renderMoney(main) {
+        const balances = computeNetBalances();
+        const myBal = Math.round((balances[state.currentUserId] || 0) * 100) / 100;
+        const simplified = simplifyDebts();
+        const thisMonth = todayISO(0).slice(0, 7);
+
+        main.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- Hero Balance Card -->
+            <section class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-3xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+              <p class="text-[12px] font-medium text-[#6C757D] dark:text-[#9AA0A6]">Your apartment balance</p>
+              <div class="flex items-end justify-between gap-3 mt-1">
+                <div>
+                  <p class="text-[28px] font-bold tracking-tight ${myBal > 0.01 ? 'text-[#2F6F5E] dark:text-[#4EA88F]' : myBal < -0.01 ? 'text-rose-600 dark:text-rose-400' : ''}">
+                    ${myBal > 0.01 ? fmtMoney(myBal) : myBal < -0.01 ? fmtMoney(-myBal) : fmtMoney(0)}
+                  </p>
+                  <p class="text-[12.5px] font-medium text-[#6C757D] dark:text-[#9AA0A6]">
+                    ${myBal > 0.01 ? 'You are owed overall' : myBal < -0.01 ? 'You owe overall' : 'Everyone is all settled up'}
+                  </p>
+                </div>
+                <button id="btn-open-settle" class="px-4 py-2 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[13px] font-semibold active:scale-95 transition-transform">Settle Up</button>
+              </div>
+
+              ${simplified.length > 0 ? `
+                <div class="mt-4 pt-3.5 border-t border-[#F1F3F5] dark:border-[#242830] space-y-2">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#868E96]">Simplified transfers (${simplified.length})</p>
+                  ${simplified.map(tx => `
+                    <div class="flex items-center justify-between text-[13px]">
+                      <div class="flex items-center gap-1.5">
+                        ${avatarHtml(getMember(tx.fromUser), 'w-5 h-5 text-[8.5px]')}
+                        <span class="font-medium">${escapeHtml(getMember(tx.fromUser).displayName)}</span>
+                        <span class="text-[#868E96]">→</span>
+                        ${avatarHtml(getMember(tx.toUser), 'w-5 h-5 text-[8.5px]')}
+                        <span class="font-medium">${escapeHtml(getMember(tx.toUser).displayName)}</span>
+                      </div>
+                      <span class="font-semibold">${fmtMoney(tx.amount)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </section>
+
+            <!-- Recurring Monthly Bills -->
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#6C757D] dark:text-[#8E959E]">Recurring Bills</h2>
+                <span class="text-[11px] text-[#868E96]">One-tap log</span>
+              </div>
+              <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830]">
+                ${state.recurringBills.map(b => {
+                  const logged = b.lastLoggedMonth === thisMonth;
+                  return `
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                      <div class="min-w-0">
+                        <p class="text-[13.5px] font-medium truncate">${escapeHtml(b.title)}</p>
+                        <p class="text-[11.5px] text-[#868E96]">Due day ${b.dueDay} · ${fmtMoney(b.amount)}</p>
+                      </div>
+                      ${logged
+                        ? `<span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#EAF3F0] dark:bg-[#192A25] text-[#2F6F5E] dark:text-[#4EA88F]">Logged</span>`
+                        : `<button data-log-bill="${b.id}" class="shrink-0 text-[11.5px] font-semibold px-2.5 py-1 rounded-full border border-[#E9ECEF] dark:border-[#2B3038] hover:border-[#2F6F5E] dark:hover:border-[#4EA88F] transition-colors">Log bill</button>`
+                      }
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Recent Expenses & Settlements -->
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#6C757D] dark:text-[#8E959E]">Activity</h2>
+                <button id="btn-export-csv" class="text-[12px] font-medium text-[#2F6F5E] dark:text-[#4EA88F] inline-flex items-center gap-1 hover:underline">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+              <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830]">
+                ${[
+                  ...state.expenses.map(e => ({ kind: 'exp', sort: e.date, data: e })),
+                  ...state.settlements.map(s => ({ kind: 'set', sort: s.date, data: s })),
+                ].sort((a, b) => b.sort.localeCompare(a.sort)).map(row => {
+                  if (row.kind === 'set') {
+                    const f = getMember(row.data.fromUser);
+                    const t = getMember(row.data.toUser);
+                    return `
+                      <div class="flex items-center justify-between px-3.5 py-2.5">
+                        <div class="min-w-0">
+                          <p class="text-[13px] font-medium text-[#2F6F5E] dark:text-[#4EA88F]">${escapeHtml(f.displayName)} paid ${escapeHtml(t.displayName)}</p>
+                          <p class="text-[11px] text-[#868E96]">Settlement · ${escapeHtml(row.data.date)}</p>
+                        </div>
+                        <span class="text-[13px] font-semibold text-[#2F6F5E] dark:text-[#4EA88F]">${fmtMoney(row.data.amount)}</span>
+                      </div>
+                    `;
+                  }
+                  const e = row.data;
+                  const payer = getMember(e.paidBy);
+                  return `
+                    <div class="flex items-center gap-3 px-3.5 py-2.5">
+                      ${avatarHtml(payer, 'w-7 h-7 text-[10px]')}
+                      <div class="flex-1 min-w-0">
+                        <p class="text-[13.5px] font-medium truncate">${escapeHtml(e.title)}</p>
+                        <p class="text-[11px] text-[#868E96]">Paid by ${escapeHtml(payer.displayName)} · ${escapeHtml(e.date)} · ${escapeHtml(e.splitType)}</p>
+                      </div>
+                      <span class="text-[13.5px] font-semibold shrink-0">${fmtMoney(e.amount)}</span>
+                      <button data-del-exp="${e.id}" class="p-1 text-[#ADB5BD] hover:text-rose-500" title="Delete">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+
+        main.querySelector('#btn-open-settle').addEventListener('click', openSettleModal);
+        main.querySelector('#btn-export-csv').addEventListener('click', exportMoneyCSV);
+        main.querySelectorAll('[data-log-bill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = state.recurringBills.find(x => x.id === btn.dataset.logBill);
+            if (!b) return;
+            const activeMembers = state.members;
+            const share = Math.round((b.amount / activeMembers.length) * 100) / 100;
+            state.expenses.unshift({
+              id: uid('e'),
+              title: `${b.title} (${new Date().toLocaleString('en-US', { month: 'short' })})`,
+              amount: b.amount,
+              paidBy: b.defaultPayerId,
+              splitType: 'equal',
+              category: 'Bill',
+              date: todayISO(0),
+              splits: activeMembers.map((m, i) => ({
+                userId: m.id,
+                owed: i === activeMembers.length - 1 ? Math.round((b.amount - share * (activeMembers.length - 1)) * 100) / 100 : share,
+              })),
+            });
+            b.lastLoggedMonth = thisMonth;
+            saveState();
+            showToast(`Logged ${b.title}`);
+            render();
+          });
+        });
+        main.querySelectorAll('[data-del-exp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.expenses = state.expenses.filter(e => e.id !== btn.dataset.delExp);
+            saveState();
+            showToast('Expense removed');
+            render();
+          });
+        });
+      }
+
+      // --- CHORES VIEW ---
+      function renderChores(main) {
+        const today = todayISO(0);
+        const myChores = [];
+        const otherChores = [];
+        state.chores.forEach(c => {
+          const assigneeId = c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length];
+          if (assigneeId === state.currentUserId) myChores.push(c);
+          else otherChores.push(c);
+        });
+
+        main.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- My Tasks -->
+            <section class="space-y-2.5">
+              <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#6C757D] dark:text-[#8E959E] px-1">My Tasks (${myChores.length})</h2>
+              ${myChores.length === 0 ? `
+                <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl p-6 text-center">
+                  <p class="text-[13px] text-[#6C757D] dark:text-[#9AA0A6]">Nothing assigned to you right now. Enjoy the calm.</p>
+                </div>
+              ` : `<div class="space-y-2.5">${myChores.map(c => renderChoreCard(c, true, today)).join('')}</div>`}
+            </section>
+
+            <!-- Everyone Else -->
+            <section>
+              <button id="btn-toggle-others-chores" class="w-full flex items-center justify-between px-2 py-2 rounded-xl text-[12.5px] font-semibold text-[#6C757D] dark:text-[#8E959E] hover:bg-[#E9ECEF]/60 dark:hover:bg-[#1E2126]">
+                <span>Everyone Else (${otherChores.length})</span>
+                <i data-lucide="${state.ui.showOthersChores ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+              </button>
+              ${state.ui.showOthersChores ? `
+                <div class="space-y-2.5 mt-2">${otherChores.map(c => renderChoreCard(c, false, today)).join('')}</div>
+              ` : ''}
+            </section>
+
+            <!-- Quiet History & House Rules Drawer -->
+            <section class="space-y-2">
+              <button id="btn-toggle-chore-history" class="w-full flex items-center justify-between px-2 py-2 rounded-xl text-[12px] font-medium text-[#6C757D] dark:text-[#8E959E] hover:bg-[#E9ECEF]/60 dark:hover:bg-[#1E2126]">
+                <span>Completed History (${state.choreLogs.length})</span>
+                <i data-lucide="${state.ui.showChoreHistory ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+              </button>
+              ${state.ui.showChoreHistory ? `
+                <div class="bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl divide-y divide-[#F1F3F5] dark:divide-[#242830]">
+                  ${state.choreLogs.slice(0, 8).map(l => `
+                    <div class="flex items-center justify-between px-3.5 py-2 text-[12.5px]">
+                      <span class="truncate"><span class="font-medium">${escapeHtml(getMember(l.completedBy).displayName)}</span> · ${escapeHtml(l.choreTitle)}</span>
+                      <span class="text-[11px] text-[#868E96] shrink-0 ml-2">${escapeHtml(l.completedAt)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <button id="btn-open-rules" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#272B33] text-[13px] font-medium hover:border-[#2F6F5E] dark:hover:border-[#4EA88F] transition-colors">
+                <span class="flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-[#2F6F5E] dark:text-[#4EA88F]"></i>House Rules & Agreements</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#868E96]"></i>
+              </button>
+            </section>
+          </div>
+        `;
+
+        main.querySelector('#btn-toggle-others-chores').addEventListener('click', () => {
+          state.ui.showOthersChores = !state.ui.showOthersChores;
+          saveState();
+          render();
+        });
+        main.querySelector('#btn-toggle-chore-history').addEventListener('click', () => {
+          state.ui.showChoreHistory = !state.ui.showChoreHistory;
+          saveState();
+          render();
+        });
+        main.querySelector('#btn-open-rules').addEventListener('click', openHouseCardModal);
+
+        main.querySelectorAll('[data-complete-chore]').forEach(btn => {
+          btn.addEventListener('click', () => completeChore(btn.dataset.completeChore));
+        });
+        main.querySelectorAll('[data-nudge-chore]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const c = state.chores.find(x => x.id === btn.dataset.nudgeChore);
+            if (!c) return;
+            if (c.lastNudgedDate === today) {
+              showToast('Already nudged today');
+              return;
+            }
+            c.lastNudgedDate = today;
+            const assignee = getMember(c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length]);
+            saveState();
+            showToast(`Gentle nudge sent to ${assignee.displayName}`);
+            render();
+          });
+        });
+        main.querySelectorAll('[data-swap-chore]').forEach(btn => {
+          btn.addEventListener('click', () => openSwapChoreModal(btn.dataset.swapChore));
+        });
+      }
+
+      function renderChoreCard(c, isMine, today) {
+        const assigneeId = c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length];
+        const assignee = getMember(assigneeId);
+        const isOverdue = c.nextDueDate < today;
+        const isDueToday = c.nextDueDate === today;
+        const nudgedToday = c.lastNudgedDate === today;
+        const dueLabel = isOverdue ? `Overdue (${c.nextDueDate.slice(5)})` : isDueToday ? 'Due today' : `Due ${c.nextDueDate.slice(5)}`;
+
+        return `
+          <div class="bg-white dark:bg-[#191B1F] border ${isOverdue ? 'border-rose-200 dark:border-rose-900/50' : 'border-[#E9ECEF] dark:border-[#272B33]'} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-3 min-w-0">
+                <button data-complete-chore="${c.id}" title="Complete & rotate" class="mt-0.5 w-6 h-6 rounded-full border-2 border-[#CED4DA] dark:border-[#495057] hover:border-[#2F6F5E] hover:bg-[#EAF3F0] dark:hover:bg-[#192A25] flex items-center justify-center shrink-0 transition-colors">
+                  <i data-lucide="check" class="w-3.5 h-3.5 text-transparent hover:text-[#2F6F5E]"></i>
+                </button>
+                <div class="min-w-0">
+                  <h3 class="text-[14px] font-semibold leading-snug">${escapeHtml(c.title)}</h3>
+                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span class="text-[11px] font-medium ${isOverdue ? 'text-rose-600 dark:text-rose-400' : isDueToday ? 'text-[#2F6F5E] dark:text-[#4EA88F]' : 'text-[#868E96]'}">${dueLabel}</span>
+                    <span class="text-[11px] text-[#ADB5BD]">· ${escapeHtml(c.frequency)}</span>
+                  </div>
+                </div>
+              </div>
+              ${avatarHtml(assignee, 'w-7 h-7 text-[10px]')}
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-[#F1F3F5] dark:border-[#242830]">
+              <div class="flex items-center gap-1">
+                ${c.rotationOrder.map((id, idx) => {
+                  const active = idx === (c.currentTurnIndex % c.rotationOrder.length);
+                  return avatarHtml(getMember(id), 'w-5 h-5 text-[8px]', active ? 'ring-2 ring-[#2F6F5E] dark:ring-[#4EA88F] ring-offset-1 dark:ring-offset-[#191B1F]' : 'opacity-45');
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-swap-chore="${c.id}" class="text-[11px] font-medium px-2 py-1 rounded-lg bg-[#F8F9FA] dark:bg-[#22252B] text-[#495057] dark:text-[#C4C9D0] hover:bg-[#E9ECEF] dark:hover:bg-[#2B3038]">Swap</button>
+                ${!isMine && (isOverdue || isDueToday) ? `
+                  <button data-nudge-chore="${c.id}" title="Gentle nudge (1/day)" class="p-1.5 rounded-lg border ${nudgedToday ? 'border-[#CCE3DB] text-[#2F6F5E] dark:text-[#4EA88F] opacity-60' : 'border-[#E9ECEF] dark:border-[#2B3038] text-[#6C757D] hover:text-[#2F6F5E]'}">
+                    <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function completeChore(choreId) {
+        const c = state.chores.find(x => x.id === choreId);
+        if (!c) return;
+        const doneBy = c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length];
+        state.choreLogs.unshift({
+          id: uid('cl'),
+          choreTitle: c.title,
+          completedBy: doneBy,
+          completedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        });
+
+        // Advance rotation skipping "Away" roommates
+        const len = c.rotationOrder.length;
+        let nextIdx = (c.currentTurnIndex + 1) % len;
+        for (let step = 0; step < len; step++) {
+          const m = getMember(c.rotationOrder[nextIdx]);
+          if (m && !m.isAway) break;
+          nextIdx = (nextIdx + 1) % len;
+        }
+        c.currentTurnIndex = nextIdx;
+        c.lastCompletedAt = todayISO(0);
+        c.lastCompletedBy = doneBy;
+        c.lastNudgedDate = '';
+        const days = FREQ_DAYS[c.frequency] || 7;
+        c.nextDueDate = days > 0 ? todayISO(days) : todayISO(0);
+
+        const nextMember = getMember(c.rotationOrder[c.currentTurnIndex]);
+        saveState();
+        showToast(`Done! Next up: ${nextMember.displayName}`);
+        render();
+      }
+
+      // --- MODALS ---
+      function openNewNoticeModal() {
+        openModal('Post to Hold Up Board', `
+          <form id="form-new-notice" class="space-y-3.5">
+            <div class="flex gap-1.5 flex-wrap">
+              ${Object.keys(NOTICE_TYPES).map((t, i) => `
+                <button type="button" data-ntype="${t}" class="px-3 py-1 rounded-full text-[12px] font-medium border ${i === 0 ? 'bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214] border-transparent' : 'border-[#E9ECEF] dark:border-[#2B3038] text-[#5C646D] dark:text-[#9AA0A6]'}">${t}</button>
+              `).join('')}
+            </div>
+            <input id="n-title" required placeholder="Short headline..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[14px] outline-none" />
+            <textarea id="n-body" rows="2" placeholder="Optional details..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13.5px] outline-none resize-none"></textarea>
+            <div>
+              <label class="text-[11.5px] font-medium text-[#6C757D]">Optional expiration date</label>
+              <input id="n-exp" type="date" value="${todayISO(3)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+            </div>
+            <label class="flex items-center gap-2 text-[13px] font-medium">
+              <input id="n-poll-toggle" type="checkbox" class="rounded accent-[#2F6F5E]" />
+              <span>Include a quick poll (2–4 options)</span>
+            </label>
+            <div id="n-poll-fields" class="hidden space-y-2">
+              <input id="n-opt-1" placeholder="Option 1" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+              <input id="n-opt-2" placeholder="Option 2" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+              <input id="n-opt-3" placeholder="Option 3 (optional)" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+              <input id="n-opt-4" placeholder="Option 4 (optional)" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] font-semibold text-[14px]">Post Card</button>
+          </form>
+        `, body => {
+          let chosenType = 'Heads Up';
+          body.querySelectorAll('[data-ntype]').forEach(b => {
+            b.addEventListener('click', () => {
+              chosenType = b.dataset.ntype;
+              body.querySelectorAll('[data-ntype]').forEach(x => {
+                x.className = 'px-3 py-1 rounded-full text-[12px] font-medium border ' + (x.dataset.ntype === chosenType
+                  ? 'bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214] border-transparent'
+                  : 'border-[#E9ECEF] dark:border-[#2B3038] text-[#5C646D] dark:text-[#9AA0A6]');
+              });
+            });
+          });
+          body.querySelector('#n-poll-toggle').addEventListener('change', e => {
+            body.querySelector('#n-poll-fields').classList.toggle('hidden', !e.target.checked);
+          });
+          body.querySelector('#form-new-notice').addEventListener('submit', e => {
+            e.preventDefault();
+            const title = body.querySelector('#n-title').value.trim();
+            if (!title) return;
+            let poll = null;
+            if (body.querySelector('#n-poll-toggle').checked) {
+              const opts = ['#n-opt-1', '#n-opt-2', '#n-opt-3', '#n-opt-4']
+                .map(s => body.querySelector(s).value.trim())
+                .filter(Boolean);
+              if (opts.length < 2) { showToast('Enter at least 2 poll options'); return; }
+              poll = { question: title, options: opts, votes: {}, isClosed: false };
+            }
+            state.notices.unshift({
+              id: uid('n'),
+              authorId: state.currentUserId,
+              type: chosenType,
+              title,
+              body: body.querySelector('#n-body').value.trim(),
+              expiresAt: body.querySelector('#n-exp').value,
+              isArchived: false,
+              createdAt: 'Just now',
+              acks: [],
+              poll,
+            });
+            saveState();
+            closeModal();
+            showToast('Posted to Hold Up Board');
+            render();
+          });
+        });
+      }
+
+      function openSplitCartModal() {
+        const bought = state.shoppingItems.filter(i => i.isBought);
+        if (bought.length === 0) return;
+        const summary = bought.map(i => i.name).join(', ');
+        const defaultTitle = bought.length <= 2 ? summary : `Groceries (${bought.length} items)`;
+        openModal('Split Bought Items', `
+          <form id="form-split-cart" class="space-y-4">
+            <div class="p-3 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] text-[12.5px] text-[#495057] dark:text-[#C4C9D0]">
+              ${escapeHtml(summary)}
+            </div>
+            <div>
+              <label class="text-[12px] font-medium text-[#6C757D]">Description</label>
+              <input id="sc-title" value="${escapeHtml(defaultTitle)}" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[14px] outline-none" />
+            </div>
+            <div>
+              <label class="text-[12px] font-medium text-[#6C757D]">Total receipt amount (${state.house.currency})</label>
+              <input id="sc-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[16px] font-semibold outline-none" />
+            </div>
+            <div>
+              <label class="text-[12px] font-medium text-[#6C757D]">Split between</label>
+              <div class="flex flex-wrap gap-2 mt-1.5" id="sc-members">
+                ${state.members.map(m => `
+                  <button type="button" data-sc-m="${m.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#2F6F5E] dark:border-[#4EA88F] bg-[#EAF3F0] dark:bg-[#192A25] text-[12.5px] font-medium">
+                    ${avatarHtml(m, 'w-5 h-5 text-[8.5px]')}
+                    <span>${escapeHtml(m.displayName)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] font-semibold text-[14px]">Log to Money & Clear Cart</button>
+          </form>
+        `, body => {
+          const selected = new Set(state.members.map(m => m.id));
+          body.querySelectorAll('[data-sc-m]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.scM;
+              if (selected.has(id) && selected.size > 1) {
+                selected.delete(id);
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#E9ECEF] dark:border-[#2B3038] opacity-55 text-[12.5px] font-medium';
+              } else {
+                selected.add(id);
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#2F6F5E] dark:border-[#4EA88F] bg-[#EAF3F0] dark:bg-[#192A25] text-[12.5px] font-medium';
+              }
+            });
+          });
+          body.querySelector('#form-split-cart').addEventListener('submit', e => {
+            e.preventDefault();
+            const amount = parseFloat(body.querySelector('#sc-amount').value);
+            if (!Number.isFinite(amount) || amount <= 0) return;
+            const ids = Array.from(selected);
+            const share = Math.round((amount / ids.length) * 100) / 100;
+            state.expenses.unshift({
+              id: uid('e'),
+              title: body.querySelector('#sc-title').value.trim(),
+              amount,
+              paidBy: state.currentUserId,
+              splitType: 'equal',
+              category: 'Groceries',
+              date: todayISO(0),
+              splits: ids.map((id, i) => ({
+                userId: id,
+                owed: i === ids.length - 1 ? Math.round((amount - share * (ids.length - 1)) * 100) / 100 : share,
+              })),
+            });
+            state.shoppingItems = state.shoppingItems.filter(i => !i.isBought);
+            saveState();
+            closeModal();
+            state.ui.activeTab = 'money';
+            showToast(`Logged ${fmtMoney(amount)} to Money`);
+            render();
+          });
+        });
+      }
+
+      function openAddExpenseModal() {
+        openModal('Add Shared Expense', `
+          <form id="form-add-exp" class="space-y-3.5">
+            <input id="e-title" required placeholder="What was it for? (e.g., Dinner, Gas)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[14px] outline-none" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11.5px] text-[#6C757D]">Amount (${state.house.currency})</label>
+                <input id="e-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[15px] font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="text-[11.5px] text-[#6C757D]">Date</label>
+                <input id="e-date" type="date" value="${todayISO(0)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11.5px] text-[#6C757D]">Paid by</label>
+              <select id="e-payer" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13.5px] outline-none">
+                ${state.members.map(m => `<option value="${m.id}" ${m.id === state.currentUserId ? 'selected' : ''}>${escapeHtml(m.displayName)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[11.5px] text-[#6C757D]">Split mode</label>
+              <div class="grid grid-cols-3 gap-1.5 mt-1" id="e-mode-btns">
+                <button type="button" data-mode="equal" class="py-1.5 rounded-lg text-[12px] font-medium bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214]">Equal</button>
+                <button type="button" data-mode="exact" class="py-1.5 rounded-lg text-[12px] font-medium bg-[#F1F3F5] dark:bg-[#22252B] text-[#5C646D]">Exact</button>
+                <button type="button" data-mode="percent" class="py-1.5 rounded-lg text-[12px] font-medium bg-[#F1F3F5] dark:bg-[#22252B] text-[#5C646D]">%</button>
+              </div>
+            </div>
+            <div id="e-split-list" class="space-y-2"></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] font-semibold text-[14px]">Save Expense</button>
+          </form>
+        `, body => {
+          let mode = 'equal';
+          const included = new Set(state.members.map(m => m.id));
+          const customVals = {};
+          state.members.forEach(m => { customVals[m.id] = mode === 'percent' ? Math.round(100 / state.members.length) : 0; });
+
+          function renderSplitInputs() {
+            const box = body.querySelector('#e-split-list');
+            box.innerHTML = state.members.map(m => {
+              const inc = included.has(m.id);
+              return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B]">
+                  <button type="button" data-inc="${m.id}" class="flex items-center gap-2 ${inc ? '' : 'opacity-40'}">
+                    ${avatarHtml(m, 'w-6 h-6 text-[9px]')}
+                    <span class="text-[13px] font-medium">${escapeHtml(m.displayName)}</span>
+                  </button>
+                  ${mode === 'equal'
+                    ? `<span class="text-[11.5px] font-medium ${inc ? 'text-[#2F6F5E] dark:text-[#4EA88F]' : 'text-[#868E96]'}">${inc ? 'Included' : 'Excluded'}</span>`
+                    : `<input type="number" step="0.01" data-cval="${m.id}" value="${customVals[m.id] || ''}" placeholder="${mode === 'percent' ? '%' : state.house.currency}" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#2B3038] text-[12.5px] text-right outline-none" ${inc ? '' : 'disabled'} />`
+                  }
+                </div>
+              `;
+            }).join('');
+            box.querySelectorAll('[data-inc]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const id = btn.dataset.inc;
+                if (included.has(id) && included.size > 1) included.delete(id);
+                else included.add(id);
+                renderSplitInputs();
+              });
+            });
+            box.querySelectorAll('[data-cval]').forEach(inp => {
+              inp.addEventListener('input', () => {
+                customVals[inp.dataset.cval] = parseFloat(inp.value) || 0;
+              });
+            });
+          }
+          renderSplitInputs();
+
+          body.querySelectorAll('[data-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              mode = btn.dataset.mode;
+              body.querySelectorAll('[data-mode]').forEach(x => {
+                x.className = 'py-1.5 rounded-lg text-[12px] font-medium ' + (x.dataset.mode === mode
+                  ? 'bg-[#1A1D20] dark:bg-[#F1F3F5] text-white dark:text-[#111214]'
+                  : 'bg-[#F1F3F5] dark:bg-[#22252B] text-[#5C646D]');
+              });
+              renderSplitInputs();
+            });
+          });
+
+          body.querySelector('#form-add-exp').addEventListener('submit', e => {
+            e.preventDefault();
+            const amount = parseFloat(body.querySelector('#e-amount').value);
+            if (!Number.isFinite(amount) || amount <= 0) return;
+            const ids = Array.from(included);
+            let splits = [];
+            if (mode === 'equal') {
+              const share = Math.round((amount / ids.length) * 100) / 100;
+              splits = ids.map((id, i) => ({
+                userId: id,
+                owed: i === ids.length - 1 ? Math.round((amount - share * (ids.length - 1)) * 100) / 100 : share,
+              }));
+            } else if (mode === 'exact') {
+              const sum = ids.reduce((s, id) => s + (Number(customVals[id]) || 0), 0);
+              if (Math.abs(sum - amount) > 0.05) { showToast(`Exact amounts must sum to ${fmtMoney(amount)}`); return; }
+              splits = ids.map(id => ({ userId: id, owed: Math.round((Number(customVals[id]) || 0) * 100) / 100 }));
+            } else {
+              const sum = ids.reduce((s, id) => s + (Number(customVals[id]) || 0), 0);
+              if (Math.abs(sum - 100) > 0.5) { showToast('Percentages must add up to 100%'); return; }
+              splits = ids.map(id => ({ userId: id, owed: Math.round((amount * (Number(customVals[id]) || 0) / 100) * 100) / 100 }));
+            }
+
+            state.expenses.unshift({
+              id: uid('e'),
+              title: body.querySelector('#e-title').value.trim(),
+              amount,
+              paidBy: body.querySelector('#e-payer').value,
+              splitType: mode,
+              category: 'Shared',
+              date: body.querySelector('#e-date').value,
+              splits,
+            });
+            saveState();
+            closeModal();
+            showToast('Expense added');
+            render();
+          });
+        });
+      }
+
+      function openSettleModal() {
+        const txns = simplifyDebts();
+        openModal('Settle Up', txns.length === 0 ? `
+          <div class="text-center py-6 space-y-2">
+            <p class="text-[15px] font-semibold">All settled up!</p>
+            <p class="text-[13px] text-[#6C757D]">Nobody owes anything right now.</p>
+          </div>
+        ` : `
+          <p class="text-[12.5px] text-[#6C757D]">Tap a payment handle to copy it, then mark as paid once sent.</p>
+          <div class="space-y-2.5">
+            ${txns.map((tx, idx) => {
+              const from = getMember(tx.fromUser);
+              const to = getMember(tx.toUser);
+              return `
+                <div class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-[13.5px]">
+                      ${avatarHtml(from, 'w-6 h-6 text-[9px]')}
+                      <span class="font-medium">${escapeHtml(from.displayName)} → ${escapeHtml(to.displayName)}</span>
+                    </div>
+                    <span class="text-[15px] font-bold">${fmtMoney(tx.amount)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <button type="button" data-copy-handle="${escapeHtml(to.paymentHandle || to.displayName)}" class="text-[11.5px] font-medium px-2.5 py-1 rounded-lg bg-white dark:bg-[#191B1F] border border-[#E9ECEF] dark:border-[#2B3038] truncate">
+                      ${escapeHtml(to.paymentHandle || 'No handle saved')}
+                    </button>
+                    <button type="button" data-mark-paid="${idx}" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[12px] font-semibold">Mark as Paid</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `, body => {
+          body.querySelectorAll('[data-copy-handle]').forEach(b => {
+            b.addEventListener('click', () => copyText(b.dataset.copyHandle, 'Copied payment handle'));
+          });
+          body.querySelectorAll('[data-mark-paid]').forEach(b => {
+            b.addEventListener('click', () => {
+              const tx = txns[parseInt(b.dataset.markPaid, 10)];
+              if (!tx) return;
+              state.settlements.unshift({
+                id: uid('st'),
+                fromUser: tx.fromUser,
+                toUser: tx.toUser,
+                amount: tx.amount,
+                date: todayISO(0),
+              });
+              saveState();
+              closeModal();
+              showToast(`Marked ${fmtMoney(tx.amount)} as paid`);
+              render();
+            });
+          });
+        });
+      }
+
+      function openAddChoreModal() {
+        openModal('New Rotating Chore', `
+          <form id="form-add-chore" class="space-y-3.5">
+            <input id="c-title" required placeholder="Chore name (e.g., Clean bathroom)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[14px] outline-none" />
+            <div>
+              <label class="text-[11.5px] text-[#6C757D]">Frequency</label>
+              <select id="c-freq" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13.5px] outline-none">
+                ${Object.keys(FREQ_DAYS).map(f => `<option value="${f}" ${f === 'Weekly' ? 'selected' : ''}>${f}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[11.5px] text-[#6C757D]">Rotation order (tap to include/exclude)</label>
+              <div class="flex flex-wrap gap-2 mt-1.5" id="c-rot-box">
+                ${state.members.map(m => `
+                  <button type="button" data-cm="${m.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#2F6F5E] dark:border-[#4EA88F] bg-[#EAF3F0] dark:bg-[#192A25] text-[12.5px] font-medium">
+                    ${avatarHtml(m, 'w-5 h-5 text-[8.5px]')}
+                    <span>${escapeHtml(m.displayName)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] font-semibold text-[14px]">Create Chore</button>
+          </form>
+        `, body => {
+          const order = state.members.map(m => m.id);
+          body.querySelectorAll('[data-cm]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.cm;
+              const idx = order.indexOf(id);
+              if (idx >= 0 && order.length > 1) {
+                order.splice(idx, 1);
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#E9ECEF] dark:border-[#2B3038] opacity-50 text-[12.5px] font-medium';
+              } else if (idx < 0) {
+                order.push(id);
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#2F6F5E] dark:border-[#4EA88F] bg-[#EAF3F0] dark:bg-[#192A25] text-[12.5px] font-medium';
+              }
+            });
+          });
+          body.querySelector('#form-add-chore').addEventListener('submit', e => {
+            e.preventDefault();
+            const title = body.querySelector('#c-title').value.trim();
+            if (!title) return;
+            state.chores.unshift({
+              id: uid('c'),
+              title,
+              frequency: body.querySelector('#c-freq').value,
+              rotationOrder: [...order],
+              currentTurnIndex: 0,
+              nextDueDate: todayISO(0),
+              lastCompletedAt: '',
+              lastCompletedBy: '',
+              lastNudgedDate: '',
+            });
+            saveState();
+            closeModal();
+            showToast('Chore added to rotation');
+            render();
+          });
+        });
+      }
+
+      function openSwapChoreModal(choreId) {
+        const c = state.chores.find(x => x.id === choreId);
+        if (!c) return;
+        const currId = c.rotationOrder[c.currentTurnIndex % c.rotationOrder.length];
+        openModal('Swap this turn', `
+          <p class="text-[13px] text-[#6C757D]">Assign <strong class="text-[#1A1D20] dark:text-[#F1F3F5]">${escapeHtml(c.title)}</strong> to someone else for this cycle:</p>
+          <div class="space-y-2">
+            ${c.rotationOrder.map((id, idx) => {
+              const m = getMember(id);
+              const active = id === currId;
+              return `
+                <button data-swap-to="${idx}" ${active ? 'disabled' : ''} class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${active ? 'border-[#CCE3DB] bg-[#EAF3F0]/60 dark:bg-[#192A25]/60 opacity-60' : 'border-[#E9ECEF] dark:border-[#2B3038] bg-[#F8F9FA] dark:bg-[#22252B] hover:border-[#2F6F5E]'}">
+                  <div class="flex items-center gap-2.5">
+                    ${avatarHtml(m, 'w-7 h-7 text-[10px]')}
+                    <span class="text-[13.5px] font-medium">${escapeHtml(m.displayName)}${m.isAway ? ' (Away)' : ''}</span>
+                  </div>
+                  <span class="text-[12px] text-[#868E96]">${active ? 'Current' : 'Swap →'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `, body => {
+          body.querySelectorAll('[data-swap-to]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              c.currentTurnIndex = parseInt(btn.dataset.swapTo, 10);
+              saveState();
+              closeModal();
+              showToast(`Swapped to ${getMember(c.rotationOrder[c.currentTurnIndex]).displayName}`);
+              render();
+            });
+          });
+        });
+      }
+
+      function openHouseCardModal() {
+        const h = state.house;
+        openModal('House Card', `
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#22252B] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[12px] font-medium text-[#6C757D]">Wi-Fi Network</span>
+                <button data-copy="${escapeHtml(h.wifiName)}" class="text-[12px] font-semibold text-[#2F6F5E] dark:text-[#4EA88F]">Copy</button>
+              </div>
+              <p class="text-[14px] font-semibold">${escapeHtml(h.wifiName)}</p>
+              <div class="pt-2 border-t border-[#E9ECEF] dark:border-[#2B3038] flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-[#6C757D]">Password</p>
+                  <p class="text-[13.5px] font-mono">${escapeHtml(h.wifiPass)}</p>
+                </div>
+                <button data-copy="${escapeHtml(h.wifiPass)}" class="px-3 py-1.5 rounded-lg bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[12px] font-semibold">Copy Pass</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#22252B] space-y-2 text-[13px]">
+              <div><span class="text-[#6C757D] text-[11.5px] block">Address</span><span class="font-medium">${escapeHtml(h.address)}</span></div>
+              <div><span class="text-[#6C757D] text-[11.5px] block">Landlord</span><span class="font-medium">${escapeHtml(h.landlordInfo)}</span></div>
+              <div><span class="text-[#6C757D] text-[11.5px] block">Maintenance</span><span class="font-medium">${escapeHtml(h.maintenanceInfo)}</span></div>
+              <div><span class="text-[#6C757D] text-[11.5px] block">Trash & Recycling</span><span class="font-medium">${escapeHtml(h.trashDays)}</span></div>
+              <div><span class="text-[#6C757D] text-[11.5px] block">Quiet Hours</span><span class="font-medium">${escapeHtml(h.quietHours)}</span></div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#22252B] space-y-2">
+              <p class="text-[12px] font-semibold text-[#6C757D] uppercase tracking-wider">House Rules</p>
+              <ul class="space-y-1.5 text-[13px] list-disc pl-4 text-[#343A40] dark:text-[#DCE0E5]">
+                ${h.houseRules.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `, body => {
+          body.querySelectorAll('[data-copy]').forEach(btn => {
+            btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Copied to clipboard'));
+          });
+        });
+      }
+
+      function openSettingsModal() {
+        const me = getMember(state.currentUserId);
+        openModal('Settings & House', `
+          <div class="space-y-5">
+            <!-- Profile -->
+            <div class="space-y-2.5">
+              <p class="text-[11.5px] font-semibold uppercase tracking-wider text-[#6C757D]">Your Profile</p>
+              <div class="flex items-center gap-3">
+                ${avatarHtml(me, 'w-11 h-11 text-[14px]')}
+                <div class="flex-1 space-y-1.5">
+                  <input id="set-name" value="${escapeHtml(me.displayName)}" class="w-full px-3 py-1.5 rounded-lg bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13.5px] font-medium outline-none" />
+                  <input id="set-handle" value="${escapeHtml(me.paymentHandle || '')}" placeholder="Bit / PayBox / Venmo handle" class="w-full px-3 py-1.5 rounded-lg bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[12px] outline-none" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${AVATAR_COLORS.map(c => `
+                  <button type="button" data-pcolor="${c}" class="w-6 h-6 rounded-full ${me.avatarColor === c ? 'ring-2 ring-offset-2 ring-[#1A1D20] dark:ring-[#F1F3F5] dark:ring-offset-[#191B1F]' : ''}" style="background:${c}"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Invite Code & Plan -->
+            <div class="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#22252B] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-[#6C757D]">Invite Code</p>
+                  <p class="text-[16px] font-bold tracking-widest">${escapeHtml(state.house.inviteCode)}</p>
+                </div>
+                <button id="btn-copy-invite" class="px-3 py-1.5 rounded-lg bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[12px] font-semibold">Copy Link</button>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#E9ECEF] dark:border-[#2B3038]">
+                <span class="text-[12.5px] font-medium">House Plan (feature flag)</span>
+                <button id="btn-toggle-plan" class="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase ${state.house.plan === 'pro' ? 'bg-[#EAF3F0] dark:bg-[#192A25] text-[#2F6F5E] dark:text-[#4EA88F]' : 'bg-[#E9ECEF] dark:bg-[#2B3038] text-[#495057] dark:text-[#C4C9D0]'}">${state.house.plan}</button>
+              </div>
+            </div>
+
+            <!-- Members & Away Toggle -->
+            <div class="space-y-2">
+              <p class="text-[11.5px] font-semibold uppercase tracking-wider text-[#6C757D]">Roommates (Away pauses chores)</p>
+              <div class="divide-y divide-[#F1F3F5] dark:divide-[#242830] border border-[#E9ECEF] dark:border-[#272B33] rounded-2xl">
+                ${state.members.map(m => `
+                  <div class="flex items-center justify-between px-3 py-2">
+                    <div class="flex items-center gap-2.5">
+                      ${avatarHtml(m, 'w-7 h-7 text-[10px]')}
+                      <span class="text-[13px] font-medium">${escapeHtml(m.displayName)}${m.id === state.currentUserId ? ' (You)' : ''}</span>
+                    </div>
+                    <button data-toggle-away="${m.id}" class="text-[11.5px] font-medium px-2.5 py-1 rounded-full border ${m.isAway ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/50' : 'border-[#E9ECEF] dark:border-[#2B3038] text-[#6C757D]'}">${m.isAway ? 'Away' : 'Home'}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Currency & Theme -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11.5px] font-medium text-[#6C757D]">Currency</label>
+                <select id="set-currency" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] outline-none">
+                  ${CURRENCIES.map(c => `<option value="${c.symbol}" ${state.house.currency === c.symbol ? 'selected' : ''}>${c.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11.5px] font-medium text-[#6C757D]">Appearance</label>
+                <button id="btn-toggle-dark" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#22252B] border border-[#E9ECEF] dark:border-[#2B3038] text-[13px] font-medium flex items-center justify-center gap-1.5">
+                  <i data-lucide="${state.ui.darkMode ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i>
+                  <span>${state.ui.darkMode ? 'Light mode' : 'Dark mode'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-save-settings" class="flex-1 py-2.5 rounded-xl bg-[#2F6F5E] dark:bg-[#4EA88F] text-white dark:text-[#0F1715] text-[13.5px] font-semibold">Save</button>
+              <button id="btn-reset-demo" class="px-3.5 py-2.5 rounded-xl border border-[#E9ECEF] dark:border-[#2B3038] text-[12.5px] font-medium text-[#6C757D]">Reset</button>
+            </div>
+          </div>
+        `, body => {
+          let chosenColor = me.avatarColor;
+          body.querySelectorAll('[data-pcolor]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              chosenColor = btn.dataset.pcolor;
+              me.avatarColor = chosenColor;
+              saveState();
+              openSettingsModal();
+              render();
+            });
+          });
+          body.querySelector('#btn-copy-invite').addEventListener('click', () => {
+            copyText(`https://dwell.app/join/${state.house.inviteCode}`, 'Invite link copied');
+          });
+          body.querySelector('#btn-toggle-plan').addEventListener('click', () => {
+            state.house.plan = state.house.plan === 'pro' ? 'free' : 'pro';
+            saveState();
+            openSettingsModal();
+            render();
+          });
+          body.querySelectorAll('[data-toggle-away]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const m = getMember(btn.dataset.toggleAway);
+              if (m) m.isAway = !m.isAway;
+              saveState();
+              openSettingsModal();
+              render();
+            });
+          });
+          body.querySelector('#btn-toggle-dark').addEventListener('click', () => {
+            state.ui.darkMode = !state.ui.darkMode;
+            applyTheme();
+            saveState();
+            openSettingsModal();
+            render();
+          });
+          body.querySelector('#btn-save-settings').addEventListener('click', () => {
+            const newName = body.querySelector('#set-name').value.trim();
+            if (newName) me.displayName = newName;
+            me.paymentHandle = body.querySelector('#set-handle').value.trim();
+            me.avatarColor = chosenColor;
+            state.house.currency = body.querySelector('#set-currency').value;
+            saveState();
+            closeModal();
+            showToast('Settings saved');
+            render();
+          });
+          body.querySelector('#btn-reset-demo').addEventListener('click', () => {
+            state = getDefaultState();
+            applyTheme();
+            saveState();
+            closeModal();
+            showToast('Demo data reset');
+            render();
+          });
+        });
+      }
+
+      function exportMoneyCSV() {
+        const rows = [['Type', 'Date', 'Title', 'Paid By / From', 'To', 'Amount', 'Split Type']];
+        state.expenses.forEach(e => {
+          rows.push(['Expense', e.date, e.title, getMember(e.paidBy).displayName, 'All/Selected', e.amount.toFixed(2), e.splitType]);
+        });
+        state.settlements.forEach(s => {
+          rows.push(['Settlement', s.date, 'Settlement', getMember(s.fromUser).displayName, getMember(s.toUser).displayName, s.amount.toFixed(2), 'direct']);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        try {
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${state.house.name.replace(/\s+/g, '_').toLowerCase()}_expenses.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported CSV');
+        } catch (e) {
+          copyText(csv, 'CSV copied to clipboard');
+        }
+      }
+
+      // --- Global Header & FAB Bindings ---
+      document.getElementById('btn-house-card').addEventListener('click', openHouseCardModal);
+      document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('fab-primary').addEventListener('click', () => {
+        if (state.ui.activeTab === 'home') openNewNoticeModal();
+        else if (state.ui.activeTab === 'shop') {
+          const inp = document.getElementById('shop-item-input');
+          if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+        } else if (state.ui.activeTab === 'money') openAddExpenseModal();
+        else if (state.ui.activeTab === 'chores') openAddChoreModal();
+      });
+
+      function render() {
+        applyTheme();
+        renderHeader();
+        renderNav();
+        const main = document.getElementById('main-content');
+        if (state.ui.activeTab === 'home') renderHome(main);
+        else if (state.ui.activeTab === 'shop') renderShop(main);
+        else if (state.ui.activeTab === 'money') renderMoney(main);
+        else if (state.ui.activeTab === 'chores') renderChores(main);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
