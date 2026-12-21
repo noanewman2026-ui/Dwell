@@ -813,8 +813,8 @@
               <button data-ack="${n.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium border transition-colors ${ackedByMe ? 'bg-[#EAF3F0] dark:bg-[#192A25] border-[#CCE3DB] dark:border-[#24443A] text-[#2F6F5E] dark:text-[#4EA88F]' : 'bg-[#F8F9FA] dark:bg-[#22252B] border-[#E9ECEF] dark:border-[#2B3038] text-[#495057] dark:text-[#C4C9D0]'}">
                 <span>Got it 👍</span>
               </button>
-              <div class="flex items-center -space-x-1.5">
-                ${n.acks.map(uid => avatarHtml(getMember(uid), 'w-5 h-5 text-[8.5px]', 'ring-2 ring-white dark:ring-[#191B1F]')).join('')}
+              <div class="flex items-center gap-1">
+                ${n.acks.map(uid => avatarHtml(getMember(uid), 'w-5 h-5 text-[8.5px]', '')).join('')}
                 ${n.acks.length === 0 ? `<span class="text-[11px] text-[#ADB5BD]">No acks yet</span>` : ''}
               </div>
             </div>
