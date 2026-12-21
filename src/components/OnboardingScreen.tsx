@@ -57,14 +57,31 @@ export default function OnboardingScreen({
     setLoading(true);
     try {
       const supabase = getSupabase();
-      const { error: rpcErr } = await supabase.rpc('create_house_with_member', {
+      // Repair the caller's profile first. The SQL RPC also performs this repair
+      // under its SECURITY DEFINER context as a second line of defense.
+      const { data: authData, error: authErr } = await supabase.auth.getUser();
+      if (authErr) throw new Error(`Authentication check failed: ${authErr.message}`);
+      if (!authData.user) throw new Error('Your session has expired. Sign out and sign in again.');
+      const displayName = String(authData.user.user_metadata?.display_name || authData.user.email?.split('@')[0] || 'Roommate');
+      const { error: profileErr } = await supabase.from('profiles').upsert({
+        id: authData.user.id,
+        display_name: displayName,
+        email: authData.user.email ?? userEmail,
+      }, { onConflict: 'id' });
+      if (profileErr) throw new Error(`Could not prepare your profile: ${profileErr.message} (code ${profileErr.code || 'unknown'}). Check the Profiles table permissions and run the v5.3 SQL script.`);
+
+      const { data, error: rpcErr } = await supabase.rpc('create_house_with_member', {
         p_name: houseName.trim(),
         p_currency: currency,
       });
-      if (rpcErr) throw rpcErr;
+      if (rpcErr) {
+        const detail = [rpcErr.message, rpcErr.details, rpcErr.hint, rpcErr.code ? `Code: ${rpcErr.code}` : ''].filter(Boolean).join(' — ');
+        throw new Error(detail || 'Supabase could not create the house. Check that the v5.3 SQL script has been run.');
+      }
+      if (!data) throw new Error('Supabase returned no house record. Run the v5.3 SQL script and try again.');
       onReady();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not create house.');
+      setError(err instanceof Error ? err.message : String(err) || 'Could not create house.');
     } finally {
       setLoading(false);
     }

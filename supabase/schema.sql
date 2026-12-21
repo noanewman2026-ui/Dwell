@@ -198,25 +198,58 @@ returns boolean language sql security definer stable set search_path = public as
 $$;
 
 create or replace function public.create_house_with_member(p_name text, p_currency text default '$')
-returns public.houses language plpgsql security definer set search_path = public as $$
+returns public.houses
+language plpgsql
+security definer
+set search_path = public, auth, extensions
+as $$
 declare
+  v_uid uuid := auth.uid();
+  v_user auth.users%rowtype;
   v_code text;
   v_house public.houses;
+  v_name text := nullif(trim(p_name), '');
 begin
-  if auth.uid() is null then
-    raise exception 'Not authenticated';
+  if v_uid is null then
+    raise exception using errcode = '28000', message = 'Your session has expired. Sign in again.';
+  end if;
+  if v_name is null then
+    raise exception using errcode = '22023', message = 'Enter a name for your house.';
+  end if;
+  if length(v_name) > 80 then
+    raise exception using errcode = '22023', message = 'House name must be 80 characters or fewer.';
   end if;
 
-  v_code := upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+  -- Repair profiles for accounts created before the profile trigger/schema was installed.
+  select * into v_user from auth.users where id = v_uid;
+  if not found then
+    raise exception using errcode = '28000', message = 'Your authenticated account could not be found. Sign out and sign in again.';
+  end if;
+
+  insert into public.profiles (id, display_name, email)
+  values (
+    v_uid,
+    coalesce(nullif(trim(v_user.raw_user_meta_data->>'display_name'), ''), split_part(coalesce(v_user.email, 'roommate'), '@', 1)),
+    v_user.email
+  )
+  on conflict (id) do update
+    set email = coalesce(excluded.email, public.profiles.email),
+        display_name = coalesce(nullif(public.profiles.display_name, ''), excluded.display_name);
+
+  v_code := upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 6));
   insert into public.houses (name, invite_code, currency)
-  values (trim(p_name), v_code, coalesce(p_currency, '$'))
+  values (v_name, v_code, coalesce(nullif(trim(p_currency), ''), '$'))
   returning * into v_house;
 
   insert into public.house_members (house_id, user_id, role)
-  values (v_house.id, auth.uid(), 'admin')
-  on conflict do nothing;
+  values (v_house.id, v_uid, 'admin');
 
   return v_house;
+exception
+  when unique_violation then
+    raise exception using errcode = '23505', message = 'A duplicate record prevented house creation. Please try again.';
+  when foreign_key_violation then
+    raise exception using errcode = '23503', message = 'Your profile is not ready yet. Sign out, sign in, and try again.';
 end;
 $$;
 
@@ -307,6 +340,17 @@ begin
   return jsonb_build_object('ok', true, 'status', case when p_confirm then 'confirmed' else 'declined' end);
 end;
 $$;
+
+-- === REPAIR PROFILES FOR EXISTING AUTH USERS (SAFE / IDEMPOTENT) ===
+insert into public.profiles (id, display_name, email)
+select
+  u.id,
+  coalesce(nullif(trim(u.raw_user_meta_data->>'display_name'), ''), split_part(coalesce(u.email, 'roommate'), '@', 1)),
+  u.email
+from auth.users u
+on conflict (id) do update
+  set email = coalesce(excluded.email, public.profiles.email),
+      display_name = coalesce(nullif(public.profiles.display_name, ''), excluded.display_name);
 
 -- === AUTO-CREATE PROFILE ON SIGN UP ===
 create or replace function public.handle_new_user()

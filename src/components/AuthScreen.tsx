@@ -17,6 +17,8 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [verificationMode, setVerificationMode] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
   const [lang, setLang] = useState<Lang>('en');
   const t = DICT[lang];
   useEffect(() => { const s = getStoredLang(); setLang(s); applyLangToDocument(s); }, []);
@@ -29,52 +31,87 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
     setLoading(true);
     try {
       const supabase = getSupabase();
+      const normalizedEmail = email.trim().toLowerCase();
       if (mode === 'signup') {
-        const name = displayName.trim() || email.split('@')[0];
+        const name = displayName.trim() || normalizedEmail.split('@')[0];
         const { data, error: signUpErr } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
-          options: {
-            data: { display_name: name },
-          },
+          options: { data: { display_name: name } },
         });
         if (signUpErr) throw signUpErr;
-        if (data.session) {
-          await supabase.from('profiles').upsert({
-            id: data.user!.id,
-            display_name: name,
-            email: email.trim(),
-          });
+        if (data.session && data.user) {
+          const { error: profileErr } = await supabase.from('profiles').upsert({
+            id: data.user.id, display_name: name, email: normalizedEmail,
+          }, { onConflict: 'id' });
+          if (profileErr) throw new Error(`Account created, but profile setup failed: ${profileErr.message}`);
           onAuthed();
         } else {
-          setInfo('Check your email to confirm your account, then come back and sign in.');
-          setMode('signin');
+          setVerificationMode(true);
+          setVerificationCode('');
+          setInfo('We sent a 6-digit verification code to your email. Enter it below to finish creating your account.');
         }
       } else {
         const { data, error: signInErr } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
         });
         if (signInErr) throw signInErr;
         if (data.user) {
-          await supabase.from('profiles').upsert(
-            {
-              id: data.user.id,
-              display_name:
-                (data.user.user_metadata?.display_name as string | undefined) ||
-                email.split('@')[0],
-              email: data.user.email ?? email.trim(),
-            },
-            { onConflict: 'id', ignoreDuplicates: true }
-          );
+          const { error: profileErr } = await supabase.from('profiles').upsert({
+            id: data.user.id,
+            display_name: String(data.user.user_metadata?.display_name || normalizedEmail.split('@')[0]),
+            email: data.user.email ?? normalizedEmail,
+          }, { onConflict: 'id', ignoreDuplicates: true });
+          if (profileErr) throw new Error(`Signed in, but profile setup failed: ${profileErr.message}`);
           onAuthed();
         }
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleVerifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setError(''); setInfo(''); setLoading(true);
+    try {
+      const supabase = getSupabase();
+      const normalizedEmail = email.trim().toLowerCase();
+      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
+        email: normalizedEmail,
+        token: verificationCode.trim(),
+        type: 'signup',
+      });
+      if (verifyErr) throw verifyErr;
+      if (!data.user) throw new Error('The code was accepted but no user session was returned. Please sign in.');
+      const name = displayName.trim() || String(data.user.user_metadata?.display_name || normalizedEmail.split('@')[0]);
+      const { error: profileErr } = await supabase.from('profiles').upsert({
+        id: data.user.id, display_name: name, email: data.user.email ?? normalizedEmail,
+      }, { onConflict: 'id' });
+      if (profileErr) throw new Error(`Email verified, but profile setup failed: ${profileErr.message}`);
+      onAuthed();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendCode() {
+    setError(''); setInfo(''); setLoading(true);
+    try {
+      const { error: resendErr } = await getSupabase().auth.resend({
+        type: 'signup', email: email.trim().toLowerCase(),
+        options: { data: { display_name: displayName.trim() || email.split('@')[0] } },
+      });
+      if (resendErr) throw resendErr;
+      setInfo('A new verification code has been sent. Check your inbox and spam folder.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally { setLoading(false); }
   }
 
   return (
@@ -105,7 +142,7 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFECE6] dark:bg-[#222723]">
           <button
             type="button"
-            onClick={() => { setMode('signin'); setError(''); }}
+            onClick={() => { setMode('signin'); setError(''); setInfo(''); setVerificationMode(false); }}
             className={`py-2 rounded-lg text-[13px] font-semibold transition-colors ${
               mode === 'signin'
                 ? 'bg-white dark:bg-[#1A1E1B] text-[#28312D] dark:text-[#EFECE6] shadow-sm'
@@ -116,7 +153,7 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
           </button>
           <button
             type="button"
-            onClick={() => { setMode('signup'); setError(''); }}
+            onClick={() => { setMode('signup'); setError(''); setInfo(''); setVerificationMode(false); }}
             className={`py-2 rounded-lg text-[13px] font-semibold transition-colors ${
               mode === 'signup'
                 ? 'bg-white dark:bg-[#1A1E1B] text-[#28312D] dark:text-[#EFECE6] shadow-sm'
@@ -127,6 +164,28 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
           </button>
         </div>
 
+        {verificationMode ? (
+          <form onSubmit={handleVerifyCode} className="space-y-3.5">
+            <div>
+              <label className="text-[12px] font-medium text-[#858A84]">6-digit email verification code</label>
+              <input
+                type="text" inputMode="numeric" autoComplete="one-time-code" required
+                minLength={6} maxLength={8} value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                placeholder="123456"
+                className="w-full mt-1 px-3.5 py-3 rounded-xl bg-[#F7F6F2] dark:bg-[#222723] border border-[#EAE9E3] dark:border-[#2F3631] text-[22px] text-center font-bold tracking-[0.35em] outline-none"
+              />
+              <p className="mt-2 text-[12px] text-[#858A84]">Sent to {email.trim()}</p>
+            </div>
+            {error && <p className="text-[12.5px] text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 rounded-xl">{error}</p>}
+            {info && <p className="text-[12.5px] text-[#30483D] bg-[#EDF1EC] dark:bg-[#212A24] px-3 py-2 rounded-xl">{info}</p>}
+            <button type="submit" disabled={loading || verificationCode.trim().length < 6} className="w-full py-3 rounded-xl bg-[#30483D] dark:bg-[#8FA995] text-white dark:text-[#0F1715] font-semibold text-[14px] flex items-center justify-center gap-2 disabled:opacity-60">
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />} Verify email
+            </button>
+            <button type="button" disabled={loading} onClick={handleResendCode} className="w-full py-2 text-[13px] font-semibold text-[#30483D] dark:text-[#8FA995] disabled:opacity-60">Resend code</button>
+            <button type="button" onClick={() => { setVerificationMode(false); setError(''); setInfo(''); }} className="w-full py-2 text-[12px] text-[#858A84]">Back to sign in</button>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (
             <div>
@@ -189,6 +248,7 @@ export default function AuthScreen({ onAuthed }: AuthScreenProps) {
             <span>{mode === 'signup' ? t.createAccount : t.signIn}</span>
           </button>
         </form>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dwell-v3';
+const CACHE_NAME = 'dwell-v5-3';
 const PRECACHE_URLS = ['/', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
