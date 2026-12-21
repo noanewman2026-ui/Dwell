@@ -1,12 +1,16 @@
 {
-  "name": "Dwell — Calm Shared Living",
+  "name": "Dwell \u2014 Calm Shared Living",
   "short_name": "Dwell",
   "description": "The clutter-free source of truth for roommates.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8F9FA",
-  "theme_color": "#2F6F5E",
+  "background_color": "#F7F6F2",
+  "theme_color": "#30483D",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

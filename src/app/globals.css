@@ -2,8 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
 * {
   -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  background-color: #F7F6F2;
+  color: #28312D;
+}
+
+.dark html, .dark body, html.dark body {
+  background-color: #121513;
+  color: #ECEDE9;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -16,5 +34,12 @@
 }
 
 .pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

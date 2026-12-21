@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#2F6F5E',
+  themeColor: '#30483D',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icon.svg" />
       </head>
-      <body className={`${inter.className} bg-[#ECEEF1] dark:bg-[#0A0B0D] text-[#1A1D20] dark:text-[#F1F3F5]`}>
+      <body className={`${inter.className} bg-[#EFECE6] dark:bg-[#0E110F] text-[#28312D] dark:text-[#ECEDE9] antialiased`}>
         {children}
       </body>
     </html>
